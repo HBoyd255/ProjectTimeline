@@ -35,6 +35,26 @@ const uint8_t fadeAnimation[256] = {
     11, 10, 9,  9,  8,  7,  7,  6,  5,  5,  4,  4,  3,  3,  2,   2,  2,  2,  2,
     2,  2,  2,  2,  2,  2,  2,  2,  2};
 
+/* -- Python3
+import math
+for x in range(256):
+v = round((math.sin(((x * 2 * math.pi) / 256) + (1.5 * math.pi)) + 1) * 3.5)
+print(v, end=",")
+
+*/
+const uint8_t paceUpAndDownAnimation[256] = {
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2,
+    2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4,
+    4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6,
+    6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
+    7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
+    7, 7, 7, 7, 7, 7, 7, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+    5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
+    4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+    2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+
 void setupNeopixel() { ledStrip.Begin(); }
 
 void setPixel(uint8_t index, uint8_t r, uint8_t g, uint8_t b) {
@@ -89,6 +109,22 @@ void blink(uint8_t r, uint8_t g, uint8_t b) {
         setPixel(5, 0, 0, 0);
         setPixel(6, 0, 0, 0);
         setPixel(7, 0, 0, 0);
+    }
+    ledStrip.Show();
+}
+
+void paceAnimation(uint8_t r, uint8_t g, uint8_t b) {
+    uint8_t animationFrame =
+        (millis() & 2047) >> 3;  // Toggle each 0.25 ish secconds.
+
+    int ledToIlluminate = paceUpAndDownAnimation[animationFrame];
+
+    for (uint8_t i = 0; i < 8; i++) {
+        if (i == ledToIlluminate) {
+            setPixel(i, r, g, b);
+        } else {
+            setPixel(i, 0, 0, 0);
+        }
     }
     ledStrip.Show();
 }

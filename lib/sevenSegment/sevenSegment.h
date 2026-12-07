@@ -4,10 +4,9 @@
 #include <Arduino.h>
 
 // TODO Make this configurable
-#define SEVEN_SEG_DATA 47
+#define SEVEN_SEG_DATA 32
 #define SEVEN_SEG_LATCH 33
-#define SEVEN_SEG_CLOCK 34
-
+#define SEVEN_SEG_CLOCK 25
 
 void setDualDigitsOnSevenSeg(uint8_t digitAB, uint8_t digitCD);
 

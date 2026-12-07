@@ -4,6 +4,7 @@
 
 #include "neopixelWrapper.h"
 #include "sevenSegment.h"
+#include "sideProject.h"
 #include "wifiCredentials.h"
 
 // Code Modified from
@@ -27,6 +28,10 @@ void messageReceived(String& topic, String& payload) {
     Serial.print(topic);
     Serial.print(" - ");
     Serial.println(payload);
+
+    if (messageReceivedSideProject(topic, payload)) {
+        return;
+    }
 
     if (payload.length() != 8) {
         Serial.println("Cannot parse Time");
@@ -62,6 +67,7 @@ void connectToMqtt() {
     Serial.println(F("\nconnected!"));
 
     mqttClient.subscribe(TOPIC_TIME);
+    mqttClient.subscribe(SIDE_PROJECT_TOPIC);
 }
 
 #define WHITE_LED 35
@@ -99,6 +105,8 @@ void doTime() {
         return;
     }
 
+    sideProject();
+
     // Show current Time
     setDualDigitsOnSevenSeg(currentTimeStruct->tm_hour,
                             currentTimeStruct->tm_min);
@@ -109,10 +117,10 @@ void doTime() {
     // setDualDigitsOnSevenSeg(targetHour, targetMin);
 
     // Show Remaining time
-//     int remaining_hours = remainingTime / 60;
-//     int remaining_min = remainingTime - (remaining_hours * 60);
-// 
-//     setDualDigitsOnSevenSeg(remaining_hours, remaining_min);
+   a//     int remaining_hours = remainingTime / 60;
+   a//     int remaining_min = remainingTime - (remaining_hours * 60);
+   a//
+   a//     setDualDigitsOnSevenSeg(remaining_hours, remaining_min);
 
     if (blocksOf15 <= 0) {  // Time has ran out.
         blink(25, 0, 0);
