@@ -117,10 +117,10 @@ void doTime() {
     // setDualDigitsOnSevenSeg(targetHour, targetMin);
 
     // Show Remaining time
-   a//     int remaining_hours = remainingTime / 60;
-   a//     int remaining_min = remainingTime - (remaining_hours * 60);
-   a//
-   a//     setDualDigitsOnSevenSeg(remaining_hours, remaining_min);
+   //     int remaining_hours = remainingTime / 60;
+   //     int remaining_min = remainingTime - (remaining_hours * 60);
+   //
+   //     setDualDigitsOnSevenSeg(remaining_hours, remaining_min);
 
     if (blocksOf15 <= 0) {  // Time has ran out.
         blink(25, 0, 0);
