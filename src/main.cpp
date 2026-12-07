@@ -2,11 +2,11 @@
 #include <MQTT.h>
 #include <WiFi.h>
 
+#include "buzzer.h"
 #include "neopixelWrapper.h"
 #include "sevenSegment.h"
 #include "sideProject.h"
 #include "wifiCredentials.h"
-#include "buzzer.h"
 
 // Code Modified from
 // https://forum.arduino.cc/t/simple-example-for-time-via-internet-esp32/627654/2
@@ -19,6 +19,8 @@ WiFiClient wifi_client;
 MQTTClient mqttClient;
 
 #define TOPIC_TIME F("/hb_mqtt/timeline/livingroom/deadline")
+#define TOPIC_BEEP F("/hb_mqtt/timeline/livingroom/beep")
+
 #define CLIENT_ID "HB_MQTT_TIMELINE"
 #define ESP_HOSTNAME F("hb-mqtt-timeline")
 
@@ -30,6 +32,11 @@ void messageReceived(String& topic, String& payload) {
     Serial.print(topic);
     Serial.print(" - ");
     Serial.println(payload);
+
+    if (topic == TOPIC_BEEP) {
+        playBeep(BEEP_NOTE, SHORT_DURATION);
+        return;
+    }
 
     if (messageReceivedSideProject(topic, payload)) {
         return;
@@ -72,6 +79,7 @@ void connectToMqtt() {
     Serial.println(F("\nconnected!"));
 
     mqttClient.subscribe(TOPIC_TIME);
+    mqttClient.subscribe(TOPIC_BEEP);
     mqttClient.subscribe(SIDE_PROJECT_TOPIC);
 }
 
