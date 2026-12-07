@@ -6,6 +6,7 @@
 #include "sevenSegment.h"
 #include "sideProject.h"
 #include "wifiCredentials.h"
+#include "buzzer.h"
 
 // Code Modified from
 // https://forum.arduino.cc/t/simple-example-for-time-via-internet-esp32/627654/2
@@ -22,6 +23,7 @@ MQTTClient mqttClient;
 #define ESP_HOSTNAME F("hb-mqtt-timeline")
 
 int targetTime_G = -1;
+uint32_t lastSetDeadlineTime = 0;
 
 void messageReceived(String& topic, String& payload) {
     Serial.print("incoming: ");
@@ -45,7 +47,10 @@ void messageReceived(String& topic, String& payload) {
     int hour_int = hour_str.toInt();
     int min_int = min_str.toInt();
 
+    // Set the deadline
     targetTime_G = hour_int * 60 + min_int;
+    lastSetDeadlineTime = millis();
+    playBeep(BEEP_NOTE, SHORT_DURATION);
 
     Serial.print("target_time set to ");
     Serial.println(targetTime_G);
@@ -105,22 +110,31 @@ void doTime() {
         return;
     }
 
-    sideProject();
+    if (sideProject()) {
+        return;
+    }
 
-    // Show current Time
-    setDualDigitsOnSevenSeg(currentTimeStruct->tm_hour,
-                            currentTimeStruct->tm_min);
+    bool showFlashingDeadline = false;
+    if (millis() - lastSetDeadlineTime < 5000) {
+        showFlashingDeadline = true;
+    }
 
-    // Show Deadline
-    // int targetHour = targetTime_G / 60;
-    // int targetMin = targetTime_G - (targetHour * 60);
-    // setDualDigitsOnSevenSeg(targetHour, targetMin);
+    if (showFlashingDeadline) {
+        // Show the deadline on the seven segment display
+        int targetHour = targetTime_G / 60;
+        int targetMin = targetTime_G - (targetHour * 60);
+        setDualDigitsOnSevenSeg(targetHour, targetMin, true);
+    } else {
+        // Show current Time
+        setDualDigitsOnSevenSeg(currentTimeStruct->tm_hour,
+                                currentTimeStruct->tm_min, false);
+    }
 
     // Show Remaining time
-   //     int remaining_hours = remainingTime / 60;
-   //     int remaining_min = remainingTime - (remaining_hours * 60);
-   //
-   //     setDualDigitsOnSevenSeg(remaining_hours, remaining_min);
+    //     int remaining_hours = remainingTime / 60;
+    //     int remaining_min = remainingTime - (remaining_hours * 60);
+    //
+    //     setDualDigitsOnSevenSeg(remaining_hours, remaining_min);
 
     if (blocksOf15 <= 0) {  // Time has ran out.
         blink(25, 0, 0);

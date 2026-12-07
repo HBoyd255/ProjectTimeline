@@ -8,7 +8,7 @@
 #define SEVEN_SEG_LATCH 33
 #define SEVEN_SEG_CLOCK 25
 
-void setDualDigitsOnSevenSeg(uint8_t digitAB, uint8_t digitCD);
+void setDualDigitsOnSevenSeg(uint8_t digitAB, uint8_t digitCD, bool isFlashing);
 
 // Required for multiplexing, add to setup().
 void beginSevenSegThread();

@@ -71,18 +71,36 @@ void multiplexSevenSegDisplayThread(void* pvParameters) {
 }
 
 void setDigitsOnSevenSeg(uint8_t digitA, uint8_t digitB, uint8_t digitC,
-                         uint8_t digitD) {
+                         uint8_t digitD, bool isFlashing) {
     // TODO add a check to ensure each value is 0-9.
 
     bool blinker = (millis() >> 9) & 1;
 
-    sevenSegValues[0] = CHARACTER_LIST[digitA];
-    sevenSegValues[1] = CHARACTER_LIST[digitB] | (SEG_H & blinker);
-    sevenSegValues[2] = CHARACTER_LIST[digitC];
-    sevenSegValues[3] = CHARACTER_LIST[digitD];
+    // If the text should be flashing, double the rate.
+    if (isFlashing) {
+        blinker = (millis() >> 8) & 1;
+    }
+
+    uint8_t cellAData = CHARACTER_LIST[digitA];
+    uint8_t cellBData = CHARACTER_LIST[digitB] | (SEG_H & blinker);
+    uint8_t cellCData = CHARACTER_LIST[digitC];
+    uint8_t cellDData = CHARACTER_LIST[digitD];
+
+    if (isFlashing && !blinker) {
+        cellAData = 0;
+        cellBData = 0;
+        cellCData = 0;
+        cellDData = 0;
+    }
+
+    sevenSegValues[0] = cellAData;
+    sevenSegValues[1] = cellBData;
+    sevenSegValues[2] = cellCData;
+    sevenSegValues[3] = cellDData;
 }
 
-void setDualDigitsOnSevenSeg(uint8_t digitAB, uint8_t digitCD) {
+void setDualDigitsOnSevenSeg(uint8_t digitAB, uint8_t digitCD,
+                             bool isFlashing) {
     String digitAB_str = String(digitAB);
     String digitCD_str = String(digitCD);
 
@@ -95,7 +113,7 @@ void setDualDigitsOnSevenSeg(uint8_t digitAB, uint8_t digitCD) {
     uint8_t digitC = (digitCD_str[0]) - '0';
     uint8_t digitD = (digitCD_str[1]) - '0';
 
-    setDigitsOnSevenSeg(digitA, digitB, digitC, digitD);
+    setDigitsOnSevenSeg(digitA, digitB, digitC, digitD, isFlashing);
 }
 
 void beginSevenSegThread() {
